@@ -5,9 +5,6 @@
 #include <QDirIterator>
 #include <QProcess>
 #include <QRegularExpression>
-#include <iostream>
-
-using namespace std;
 
 static bool convertBatchToTxt(const QString& sofficeExe,
                               const QStringList& docsInSameDir, const QString& outDir)
@@ -190,8 +187,8 @@ int main(int argc, char *argv[])
 
     int err = 0;
     qDebug() << "\t______ToTxtConvertor______";
-    QString ts = QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss");
-    qDebug() << "Start converting: " << ts;
+    const QDateTime tsStart = QDateTime::currentDateTime();
+    qDebug() << "Start converting: " << tsStart.toString("yyyy-MM-dd hh:mm:ss");
 
     ///
     ///
@@ -232,12 +229,20 @@ int main(int argc, char *argv[])
     err = makeAllConvert(rootDir, resultDir);
 
     // End part
-    ts = QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss");
+    const QDateTime tsEnd = QDateTime::currentDateTime();
     if(err != 0)
     {
-        qDebug() << "!!!Error: program finished with error" << err << ts;
+        qDebug() << "!!!Error: program finished with error" << err << tsEnd.toString("yyyy-MM-dd hh:mm:ss");
     }
 
-    qDebug() << "Program successfull finished" << ts << "\n";
+    qint64 timeMSecRunProg = tsStart.msecsTo(tsEnd);
+    quint64 secRun = timeMSecRunProg / 1000;
+    quint64 mSecRun = timeMSecRunProg % 1000;
+    QString showSec = QString("%1.%2 sec")
+                          .arg(secRun)
+                          .arg(mSecRun, 2, 10, QChar('0'));
+
+    qDebug() << "\nProgram successfull finished" << tsEnd.toString("yyyy-MM-dd hh:mm:ss") << "\nProgram was running:" << showSec;
+
     return a.exec();
 }
